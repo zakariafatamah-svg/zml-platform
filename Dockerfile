@@ -16,8 +16,10 @@ WORKDIR /app
 COPY --from=deps /src/zakaria-medical-library /app
 COPY theme.css /app/public/assets/css/theme.css
 COPY welcome.js /app/public/assets/js/welcome.js
+COPY patch.mjs /app/patch.mjs
 COPY settings-window.sql /app/db/settings-window.sql
-RUN sed -i 's|</head>|<link rel="stylesheet" href="/assets/css/theme.css"></head>|' /app/public/*.html /app/public/admin/*.html && \
+RUN node /app/patch.mjs && \
+    sed -i 's|</head>|<link rel="stylesheet" href="/assets/css/theme.css"></head>|' /app/public/*.html /app/public/admin/*.html && \
     sed -i 's|</body>|<script src="/assets/js/welcome.js" defer></script></body>|' /app/public/index.html /app/public/register.html && \
     cat /app/db/settings-window.sql >> /app/db/seed.sql && \
     grep -c 'registration_open = true' /app/db/seed.sql
