@@ -1,10 +1,12 @@
-/* ZML welcome veil — fog gate: touch to clear, the doctor's voice starts instantly,
-   and the entry button unlocks only after the greeting finishes. */
+/* ZML welcome gate — the fog sits on the "start" button only.
+   Touch the fog: it clears and the doctor's voice starts at once.
+   The button unlocks only when the greeting has finished. */
 (function () {
   var AUDIO = '/assets/audio/welcome.mp3';
   var KEY = 'zmlWelcomeSeen';
   var seen = false;
   try { seen = !!sessionStorage.getItem(KEY); } catch (e) {}
+  if (seen) return;
 
   var audio = document.createElement('audio');
   audio.src = AUDIO;
@@ -13,102 +15,84 @@
   audio.style.display = 'none';
   document.body.appendChild(audio);
 
-  function once(fn) { var done = false; return function () { if (!done) { done = true; fn(); } }; }
-
-  if (seen) {
-    var p0 = audio.play();
-    if (p0 && p0.catch) p0.catch(function () {});
-    return;
-  }
-
   function build() {
-    var veil = document.createElement('div');
-    veil.className = 'zmlv';
-    veil.innerHTML =
-      '<div class="zmlv-inner">' +
-        '<img class="zmlv-mascot" src="/assets/img/mascot.png" alt="" aria-hidden="true">' +
-        '<div class="zmlv-pulse">المس الشاشة للبدء</div>' +
-        '<div class="zmlv-hint">سيبدأ ترحيب الدكتور زكريا بصوته فور اللمس</div>' +
-      '</div>' +
-      '<div class="zmlv-logo">' +
-        '<span class="zmlv-mark">ZML</span>' +
-        '<span class="zmlv-name">ZAKARIA MEDICAL LIBRARY</span>' +
+    var wrap = document.createElement('div');
+    wrap.className = 'zmlw';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-label', 'ترحيب');
+    wrap.innerHTML =
+      '<div class="zmlw-card">' +
+        '<img class="zmlw-mascot" src="/assets/img/mascot.png" alt="" aria-hidden="true">' +
+        '<div class="zmlw-eyebrow">Zakaria Medical Library</div>' +
+        '<h2 class="zmlw-title">أهلاً وسهلاً بك</h2>' +
+        '<p class="zmlw-sub">في منصّة زكريا التعليمية</p>' +
+        '<p class="zmlw-lead">أنت الآن على بُعد خطوة من اختبارك.<br>اهدأ، وخذ نفساً عميقاً، وتوكّل على الله.</p>' +
+        '<p class="zmlw-lead" style="color:#e6cd97;margin-top:.6rem">نتمنّى لك التوفيق والنجاح.</p>' +
+        '<div class="zmlw-actions">' +
+          '<div class="zmlw-lock">' +
+            '<button type="button" class="zmlw-btn zmlw-go" disabled>يُفتح بعد الترحيب…</button>' +
+            '<div class="zmlw-fog" role="button" tabindex="0" aria-label="المس لإزالة الضباب وبدء الترحيب">' +
+              '<span class="zmlw-fog-mark">ZML</span>' +
+              '<span class="zmlw-fog-text">المس هنا</span>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="zmlw-btn zmlw-listen">' +
+            '<span class="zmlw-wave"><i></i><i></i><i></i><i></i><i></i></span>' +
+            '<span>استمع للترحيب</span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="zmlw-tag">MY JOURNEY TO MEDICINE STARTS HERE.</div>' +
       '</div>';
-    document.body.appendChild(veil);
-    document.documentElement.classList.add('zml-locked');
+    document.body.appendChild(wrap);
 
-    var card = null, goBtn = null, listenBtn = null;
-    var settled = false;
+    var goBtn = wrap.querySelector('.zmlw-go');
+    var fog = wrap.querySelector('.zmlw-fog');
+    var listen = wrap.querySelector('.zmlw-listen');
+    var unlocked = false, settled = false;
 
     function enableStart() {
       if (settled) return;
       settled = true;
-      if (goBtn) { goBtn.disabled = false; goBtn.textContent = 'لنبدأ'; }
-      if (listenBtn) listenBtn.classList.add('done');
+      goBtn.disabled = false;
+      goBtn.textContent = 'لنبدأ';
+      listen.classList.add('done');
+      wrap.classList.add('ready');
     }
-
     audio.addEventListener('ended', enableStart);
-    audio.addEventListener('error', function () { setTimeout(enableStart, 1200); });
+    audio.addEventListener('error', function () { setTimeout(enableStart, 1000); });
 
-    function openCard() {
-      if (card) return;
-      card = document.createElement('div');
-      card.className = 'zmlw';
-      card.innerHTML =
-        '<div class="zmlw-card">' +
-          '<img class="zmlw-mascot" src="/assets/img/mascot.png" alt="" aria-hidden="true">' +
-          '<div class="zmlw-eyebrow">Zakaria Medical Library</div>' +
-          '<h2 class="zmlw-title">أهلاً وسهلاً بك</h2>' +
-          '<p class="zmlw-sub">في منصّة زكريا التعليمية</p>' +
-          '<p class="zmlw-lead">أنت الآن على بُعد خطوة من اختبارك.<br>اهدأ وخذ نفساً عميقاً وتوكّل على الله.</p>' +
-          '<p class="zmlw-lead" style="color:#e6cd97;margin-top:.6rem">نتمنّى لك التوفيق والنجاح.</p>' +
-          '<div class="zmlw-actions">' +
-            '<button type="button" class="zmlw-btn zmlw-go" disabled>يُفتح بعد الترحيب…</button>' +
-            '<button type="button" class="zmlw-btn zmlw-listen">' +
-              '<span class="zmlw-wave"><i></i><i></i><i></i><i></i><i></i></span><span>أعد الترحيب</span>' +
-            '</button>' +
-          '</div>' +
-          '<div class="zmlw-tag">MY JOURNEY TO MEDICINE STARTS HERE.</div>' +
-        '</div>';
-      document.body.appendChild(card);
-      goBtn = card.querySelector('.zmlw-go');
-      listenBtn = card.querySelector('.zmlw-listen');
-
-      goBtn.addEventListener('click', function () {
-        try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
-        card.classList.add('zmlw-out');
-        setTimeout(function () { card.remove(); }, 240);
-      });
-      listenBtn.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        if (audio.paused) { audio.currentTime = 0; audio.play().catch(function () {}); card.classList.add('playing'); }
-        else { audio.pause(); card.classList.remove('playing'); }
-      });
-      audio.addEventListener('play', function () { card.classList.add('playing'); });
-      audio.addEventListener('pause', function () { card.classList.remove('playing'); });
-    }
-
-    var unlocked = once(function () {
-      veil.classList.add('zmlv-out');
-      document.documentElement.classList.remove('zml-locked');
+    function start() {
+      if (unlocked) return;
+      unlocked = true;
+      fog.classList.add('zmlw-fog-out');
       try { audio.currentTime = 0; } catch (e) {}
-      var pr = audio.play();
-      if (pr && pr.catch) pr.catch(function () { /* keep silent; the listen button covers it */ });
-      openCard();
-      setTimeout(function () { veil.remove(); }, 700);
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () {});
+      wrap.classList.add('playing');
+      setTimeout(function () { if (fog.parentNode) fog.parentNode.removeChild(fog); }, 620);
+    }
+    fog.addEventListener('pointerdown', start, { passive: true });
+    fog.addEventListener('touchstart', start, { passive: true });
+    fog.addEventListener('click', start);
+    fog.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') start(); });
+
+    listen.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (audio.paused) { try { audio.currentTime = 0; } catch (e) {} audio.play().catch(function () {}); wrap.classList.add('playing'); }
+      else { audio.pause(); wrap.classList.remove('playing'); }
+    });
+    audio.addEventListener('pause', function () { wrap.classList.remove('playing'); });
+    audio.addEventListener('play', function () { wrap.classList.add('playing'); });
+
+    goBtn.addEventListener('click', function () {
+      if (goBtn.disabled) return;
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+      wrap.classList.add('zmlw-out');
+      setTimeout(function () { wrap.remove(); }, 260);
+      try { audio.pause(); } catch (e) {}
     });
 
-    veil.addEventListener('pointerdown', unlocked, { passive: true });
-    veil.addEventListener('touchstart', unlocked, { passive: true });
-    veil.addEventListener('click', unlocked);
-    document.addEventListener('keydown', function (e) {
-      if (!settled) unlocked();
-    }, { once: true });
-
-    // safety: never trap a student if audio cannot load at all
-    setTimeout(function () {
-      if (!settled && card) enableStart();
-    }, 60000);
+    setTimeout(function () { if (!settled) enableStart(); }, 75000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
