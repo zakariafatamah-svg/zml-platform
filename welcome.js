@@ -1,0 +1,68 @@
+/* ZML welcome gate — a warm, single-visit greeting with an optional voice note. */
+(function () {
+  var AUDIO = '/assets/audio/welcome.mp3';
+  var KEY = 'zmlWelcomeSeen';
+  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+
+  function build() {
+    var wrap = document.createElement('div');
+    wrap.className = 'zmlw';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', 'ترحيب');
+    wrap.innerHTML =
+      '<div class="zmlw-card">' +
+        '<div class="zmlw-mark">ZML</div>' +
+        '<div class="zmlw-eyebrow">Zakaria Medical Library</div>' +
+        '<h2 class="zmlw-title">أهلاً وسهلاً بك</h2>' +
+        '<p class="zmlw-sub">في منصّة الدكتور زكريا علي المكرسي</p>' +
+        '<p class="zmlw-lead">أنت الآن على وشك تسجيلك في الاختبار.<br>نتمنّى لك التوفيق والنجاح.</p>' +
+        '<div class="zmlw-actions">' +
+          '<button type="button" class="zmlw-btn zmlw-go">لنبدأ</button>' +
+          '<button type="button" class="zmlw-btn zmlw-listen" hidden>' +
+            '<span class="zmlw-wave"><i></i><i></i><i></i><i></i><i></i></span>' +
+            '<span>استمع للترحيب</span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="zmlw-tag">MY JOURNEY TO MEDICINE STARTS HERE.</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    var audio = new Audio();
+    audio.preload = 'auto';
+    audio.src = AUDIO;
+    var listen = wrap.querySelector('.zmlw-listen');
+
+    fetch(AUDIO, { method: 'HEAD' }).then(function (r) {
+      if (r.ok) { listen.hidden = false; }
+    }).catch(function () {});
+
+    listen.addEventListener('click', function () {
+      if (audio.paused) {
+        audio.play().then(function () { wrap.classList.add('playing'); }).catch(function () {});
+      } else {
+        audio.pause();
+        wrap.classList.remove('playing');
+      }
+    });
+    audio.addEventListener('ended', function () { wrap.classList.remove('playing'); });
+
+    function close() {
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+      audio.pause();
+      wrap.classList.add('out');
+      setTimeout(function () { wrap.remove(); }, 450);
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+
+    wrap.querySelector('.zmlw-go').addEventListener('click', close);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    document.addEventListener('keydown', onKey);
+    wrap.querySelector('.zmlw-go').focus();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', build);
+  } else { build(); }
+})();
