@@ -15,8 +15,9 @@
         '<div class="zmlw-mark">ZML</div>' +
         '<div class="zmlw-eyebrow">Zakaria Medical Library</div>' +
         '<h2 class="zmlw-title">أهلاً وسهلاً بك</h2>' +
-        '<p class="zmlw-sub">في منصّة الدكتور زكريا علي المكرسي</p>' +
-        '<p class="zmlw-lead">أنت الآن على وشك تسجيلك في الاختبار.<br>نتمنّى لك التوفيق والنجاح.</p>' +
+        '<p class="zmlw-sub">في منصّة زكريا التعليمية</p>' +
+        '<p class="zmlw-lead">أنت الآن على بُعد خطوة من اختبارك.<br>اهدأ، وخذ نفساً عميقاً، وتوكّل على الله، ثم ابدأ بثقة.</p>' +
+        '<p class="zmlw-lead" style="color:#e6cd97;margin-top:.6rem">نتمنّى لك التوفيق والنجاح.</p>' +
         '<div class="zmlw-actions">' +
           '<button type="button" class="zmlw-btn zmlw-go">لنبدأ</button>' +
           '<button type="button" class="zmlw-btn zmlw-listen" hidden>' +
