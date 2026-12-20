@@ -1,25 +1,17 @@
-/* ZML welcome gate — the fog sits on the "start" button only.
-   Touch the fog: it clears and the doctor's voice starts at once.
-   The button unlocks only when the greeting has finished. */
+/* ZML welcome gate — fog on the start button only.
+   Touch the fog: the doctor's greeting plays in full, and entry stays locked until it ends. */
 (function () {
-  var AUDIO = '/assets/audio/welcome.mp3?v=3';
+  var AUDIO = '/assets/audio/welcome.mp3?v=4';
   var KEY = 'zmlWelcomeSeen';
   var seen = false;
   try { seen = !!sessionStorage.getItem(KEY); } catch (e) {}
   if (seen) return;
 
-  var audio = document.createElement('audio');
-  audio.src = AUDIO;
-  audio.preload = 'auto';
-  audio.setAttribute('playsinline', '');
-  audio.style.display = 'none';
-  document.body.appendChild(audio);
-
   function build() {
     var wrap = document.createElement('div');
-    wrap.className = 'zmlw';
+    wrap.className = 'zmlw zmlw-modal';
     wrap.setAttribute('role', 'dialog');
-    wrap.setAttribute('aria-label', 'ترحيب');
+    wrap.setAttribute('aria-modal', 'true');
     wrap.innerHTML =
       '<div class="zmlw-card">' +
         '<img class="zmlw-mascot" src="/assets/img/mascot.png" alt="" aria-hidden="true">' +
@@ -28,10 +20,11 @@
         '<p class="zmlw-sub">في منصّة زكريا التعليمية</p>' +
         '<p class="zmlw-lead">أنت الآن على بُعد خطوة من اختبارك.<br>اهدأ، وخذ نفساً عميقاً، وتوكّل على الله.</p>' +
         '<p class="zmlw-lead" style="color:#e6cd97;margin-top:.6rem">نتمنّى لك التوفيق والنجاح.</p>' +
+        '<p class="zmlw-status" aria-live="polite">المس الشاشة لسماع ترحيب الدكتور زكريا</p>' +
         '<div class="zmlw-actions">' +
           '<div class="zmlw-lock">' +
             '<button type="button" class="zmlw-btn zmlw-go" disabled>يُفتح بعد الترحيب…</button>' +
-            '<div class="zmlw-fog" role="button" tabindex="0" aria-label="المس لإزالة الضباب وبدء الترحيب">' +
+            '<div class="zmlw-fog" role="button" tabindex="0" aria-label="المس لبدء الترحيب الصوتي">' +
               '<span class="zmlw-fog-mark">ZML</span>' +
               '<span class="zmlw-fog-text">المس هنا</span>' +
             '</div>' +
@@ -45,55 +38,105 @@
         '<div class="zmlw-tag">MY JOURNEY TO MEDICINE STARTS HERE.</div>' +
       '</div>';
     document.body.appendChild(wrap);
+    document.documentElement.classList.add('zml-gate');
 
     var goBtn = wrap.querySelector('.zmlw-go');
     var fog = wrap.querySelector('.zmlw-fog');
     var listen = wrap.querySelector('.zmlw-listen');
-    var unlocked = false, settled = false;
+    var status = wrap.querySelector('.zmlw-status');
+    var done = false, playing = false, ctx = null, buf = null, srcNode = null, loading = false;
 
-    function enableStart() {
-      if (settled) return;
-      settled = true;
+    function unlock() {
+      if (done) return;
+      done = true;
       goBtn.disabled = false;
       goBtn.textContent = 'لنبدأ';
-      listen.classList.add('done');
+      status.textContent = 'انتهى الترحيب — يمكنك الدخول الآن';
       wrap.classList.add('ready');
     }
-    audio.addEventListener('ended', enableStart);
-    audio.addEventListener('error', function () { setTimeout(enableStart, 1000); });
 
-    function start() {
-      if (unlocked) return;
-      unlocked = true;
-      fog.classList.add('zmlw-fog-out');
-      try { audio.currentTime = 0; } catch (e) {}
-      var p = audio.play();
-      if (p && p.catch) p.catch(function () {});
+    function setStatus(t) { if (status) status.textContent = t; }
+
+    function getCtx() {
+      if (ctx) return ctx;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      return ctx;
+    }
+
+    function loadBuffer(c) {
+      if (buf) return Promise.resolve(buf);
+      if (loading) return null;
+      loading = true;
+      setStatus('جارٍ تحضير صوت الترحيب…');
+      return fetch(AUDIO, { cache: 'force-cache' })
+        .then(function (r) { return r.arrayBuffer(); })
+        .then(function (ab) { return c.decodeAudioData(ab); })
+        .then(function (b) { buf = b; loading = false; return b; })
+        .catch(function () { loading = false; throw new Error('decode'); });
+    }
+
+    function startVoice() {
+      if (playing || done) return;
+      var c = getCtx();
+      if (!c) { setStatus('متصفحك لا يدعم تشغيل الصوت هنا — اضغط «استمع للترحيب»'); return; }
+      if (c.state === 'suspended') { try { c.resume(); } catch (e) {} }
+      playing = true;
       wrap.classList.add('playing');
+      setStatus('يُشغّل ترحيب الدكتور زكريا…');
+      loadBuffer(c).then(function (b) {
+        if (!b) return;
+        srcNode = c.createBufferSource();
+        srcNode.buffer = b;
+        srcNode.connect(c.destination);
+        srcNode.onended = function () { playing = false; wrap.classList.remove('playing'); unlock(); };
+        srcNode.start(0);
+      }).catch(function () {
+        playing = false; wrap.classList.remove('playing');
+        setStatus('تعذّر تشغيل الصوت — اضغط «استمع للترحيب» أو أعد المحاولة');
+        // fall back to a plain audio element
+        try {
+          var a = new Audio(AUDIO);
+          a.play().then(function () {
+            setStatus('يُشغّل ترحيب الدكتور زكريا…');
+            a.onended = function () { unlock(); };
+          }).catch(function () { setStatus('الصوت محجوب من المتصفح — اضغط «استمع للترحيب»'); });
+        } catch (e) {}
+      });
+    }
+
+    function clearFog() {
+      fog.classList.add('zmlw-fog-out');
       setTimeout(function () { if (fog.parentNode) fog.parentNode.removeChild(fog); }, 620);
     }
-    fog.addEventListener('pointerdown', start, { passive: true });
-    fog.addEventListener('touchstart', start, { passive: true });
-    fog.addEventListener('click', start);
-    fog.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') start(); });
+
+    function begin() {
+      if (playing || done) return;
+      clearFog();
+      startVoice();
+    }
+
+    fog.addEventListener('pointerdown', begin, { passive: true });
+    fog.addEventListener('touchstart', begin, { passive: true });
+    fog.addEventListener('click', begin);
+    fog.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') begin(); });
 
     listen.addEventListener('click', function (ev) {
       ev.stopPropagation();
-      if (audio.paused) { try { audio.currentTime = 0; } catch (e) {} audio.play().catch(function () {}); wrap.classList.add('playing'); }
-      else { audio.pause(); wrap.classList.remove('playing'); }
+      if (playing || done) return;
+      clearFog();
+      startVoice();
     });
-    audio.addEventListener('pause', function () { wrap.classList.remove('playing'); });
-    audio.addEventListener('play', function () { wrap.classList.add('playing'); });
 
     goBtn.addEventListener('click', function () {
-      if (goBtn.disabled) return;
+      if (goBtn.disabled || !done) return;
       try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+      if (srcNode) { try { srcNode.stop(); } catch (e) {} }
+      document.documentElement.classList.remove('zml-gate');
       wrap.classList.add('zmlw-out');
       setTimeout(function () { wrap.remove(); }, 260);
-      try { audio.pause(); } catch (e) {}
     });
-
-    setTimeout(function () { if (!settled) enableStart(); }, 75000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
