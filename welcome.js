@@ -41,6 +41,7 @@
             '<span>استمع للترحيب</span>' +
           '</button>' +
         '</div>' +
+        '<div class="zmlw-mini"><span class="zmlw-mini-mark">ZML</span></div>' +
         '<div class="zmlw-tag">MY JOURNEY TO MEDICINE STARTS HERE.</div>' +
       '</div>';
     document.body.appendChild(wrap);
