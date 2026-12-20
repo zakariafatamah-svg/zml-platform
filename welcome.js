@@ -2,7 +2,7 @@
    Touch the fog: it clears and the doctor's voice starts at once.
    The button unlocks only when the greeting has finished. */
 (function () {
-  var AUDIO = '/assets/audio/welcome.mp3';
+  var AUDIO = '/assets/audio/welcome.mp3?v=3';
   var KEY = 'zmlWelcomeSeen';
   var seen = false;
   try { seen = !!sessionStorage.getItem(KEY); } catch (e) {}
