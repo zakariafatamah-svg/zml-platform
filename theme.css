@@ -531,3 +531,48 @@ body[data-page="home"] .hero::after{
   .zmlw-card::before{width:96px;height:96px;top:-62px;}
   .zmlw-card::after{width:48px;height:48px;}
 }
+
+
+/* ===== unified luxury canvas on the home page ===== */
+body[data-page="home"]{
+  background-color:#071426;
+  background-image:
+    radial-gradient(900px 520px at 82% -8%, rgba(217,184,119,.14), transparent 62%),
+    radial-gradient(700px 420px at 8% 30%, rgba(35,78,124,.35), transparent 65%);
+  background-attachment:fixed;
+}
+body[data-page="home"] main.page{background:transparent;}
+body[data-page="home"] .hero{
+  border-radius:0 0 36px 36px;
+  box-shadow:0 40px 80px -60px #000, inset 0 -80px 120px -80px rgba(0,0,0,.9);
+}
+body[data-page="home"] .hero::before{
+  content:"";position:absolute;inset-inline:0;bottom:0;height:150px;pointer-events:none;
+  background:linear-gradient(180deg, rgba(7,20,38,0), #071426 94%);
+}
+body[data-page="home"] #competition,
+body[data-page="home"] main.page > .container{background:transparent;}
+body[data-page="home"] .section-title h2{color:#f4e4bf;letter-spacing:.01em;}
+body[data-page="home"] .section-title h2::after{background:linear-gradient(90deg,#d9b877,transparent);}
+body[data-page="home"] .card{
+  background:linear-gradient(180deg,#fffdf9 0%,#faf3e5 100%);
+  border:1px solid rgba(217,184,119,.42);
+  box-shadow:0 24px 50px -30px rgba(0,0,0,.75), 0 1px 0 rgba(255,255,255,.9) inset;
+}
+body[data-page="home"] .card h3{color:#0c2036;}
+body[data-page="home"] .card p,body[data-page="home"] .card .muted{color:#4b5a6b;}
+body[data-page="home"] .tagline{color:#e7ce9b;}
+body[data-page="home"] .eyebrow{color:#dcc48f;}
+body[data-page="home"] .lead{color:#dbe3ee;}
+body[data-page="home"] footer,body[data-page="home"] .footer{background:transparent !important;color:#b9c8da;border-color:rgba(217,184,119,.18) !important;}
+body[data-page="home"] footer *{color:#b9c8da;}
+#statusPanel li[data-zml-closes]{
+  margin-top:10px;padding-top:10px;border-top:1px solid rgba(217,184,119,.28);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+#statusPanel li[data-zml-closes] .k{color:#e7ce9b;font-weight:600;}
+#statusPanel li[data-zml-closes] .v{color:#fff;font-variant-numeric:tabular-nums;}
+@media (max-width:760px){
+  body[data-page="home"] .hero{border-radius:0 0 26px 26px;}
+  body[data-page="home"] .hero::before{height:96px;}
+}
