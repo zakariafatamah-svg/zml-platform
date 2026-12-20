@@ -36,6 +36,30 @@
 
     fetch(AUDIO, { method: 'HEAD' }).then(function (r) {
       if (r.ok) { listen.hidden = false; }
+      if (r.ok) {
+        var startPlay = function () {
+          try {
+            var pr = audio.play();
+            if (pr && pr.then) {
+              pr.then(function () { wrap.classList.add('playing'); }).catch(function () { armGesture(); });
+            }
+          } catch (e) { armGesture(); }
+        };
+        var armed = false;
+        var armGesture = function () {
+          if (armed) return; armed = true;
+          var kick = function () {
+            audio.play().then(function () { wrap.classList.add('playing'); }).catch(function () {});
+            ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
+              document.removeEventListener(ev, kick, true);
+            });
+          };
+          ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
+            document.addEventListener(ev, kick, { capture: true, passive: true });
+          });
+        };
+        startPlay();
+      }
     }).catch(function () {});
 
     listen.addEventListener('click', function () {
