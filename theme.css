@@ -701,3 +701,19 @@ html.zml-locked,html.zml-locked body{overflow:hidden !important;}
   box-shadow:0 8px 18px -10px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.6);
   opacity:.95;
 }
+
+
+/* modal behaviour: page visible underneath, entry blocked */
+html.zml-gate,html.zml-gate body{overflow:hidden !important;}
+.zmlw-modal{
+  position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;
+  padding:84px 18px 40px;
+  background:rgba(6,16,30,.42);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+}
+.zmlw-modal .zmlw-card{max-height:calc(100vh - 130px);overflow:auto;}
+.zmlw-status{
+  margin:.7rem 0 0;text-align:center;font-size:.8rem;line-height:1.8;color:#cfd9e6;
+  min-height:1.6em;
+}
+.zmlw.ready .zmlw-status{color:#9fe0b0;}
