@@ -26,12 +26,12 @@ COPY assets/crest.jpg /app/public/assets/img/crest.jpg
 COPY patch.mjs /app/patch.mjs
 COPY settings-window.sql /app/db/settings-window.sql
 RUN node /app/patch.mjs && \
-    sed -i 's|</head>|<link rel="stylesheet" href="/assets/css/theme.css?v=25"></head>|' /app/public/*.html /app/public/admin/*.html && \
-    sed -i 's|</body>|<script src="/assets/js/welcome.js?v=25" defer></script></body>|' /app/public/index.html /app/public/register.html && \
-    sed -i 's|/assets/js/app.js|/assets/js/app.js?v=25|g' /app/public/*.html && \
-    sed -i 's|/assets/css/app.css|/assets/css/app.css?v=25|g' /app/public/*.html /app/public/admin/*.html && \
-    sed -i 's|/assets/js/admin.js|/assets/js/admin.js?v=25|g' /app/public/admin/*.html && \
-    sed -i 's|admin-practice.js|admin-practice.js?v=25|g' /app/public/admin/practice.html && \
+    sed -i 's|</head>|<link rel="stylesheet" href="/assets/css/theme.css?v=26"></head>|' /app/public/*.html /app/public/admin/*.html && \
+    sed -i 's|</body>|<script src="/assets/js/welcome.js?v=26" defer></script></body>|' /app/public/index.html /app/public/register.html && \
+    sed -i 's|/assets/js/app.js|/assets/js/app.js?v=26|g' /app/public/*.html && \
+    sed -i 's|/assets/css/app.css|/assets/css/app.css?v=26|g' /app/public/*.html /app/public/admin/*.html && \
+    sed -i 's|/assets/js/admin.js|/assets/js/admin.js?v=26|g' /app/public/admin/*.html && \
+    sed -i 's|admin-practice.js|admin-practice.js?v=26|g' /app/public/admin/practice.html && \
     cat /app/db/settings-window.sql >> /app/db/seed.sql && \
     grep -c 'registration_open = true' /app/db/seed.sql
 RUN mkdir -p /data/backups && chown -R app:app /data /app
