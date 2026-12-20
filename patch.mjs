@@ -28,5 +28,13 @@ edit('/db/seed.sql', [
   ['البيانات الخاطئة قد تُلغي أهليتك للجوائز.', 'البيانات الخاطئة قد تُلغي أهليتك للتصنيف.']
 ]);
 
+
+edit('/public/assets/js/app.js', [
+  ['غير مؤهل لترتيب الجوائز (مشترك)', 'مشترك — يظهر في الترتيب العام'],
+  ['مؤهل — ترتيب الجوائز ', 'نعم — المركز '],
+  ['الأهلية للجوائز', 'ضمن أعلى 50'],
+  ["'غير مؤهل'", "'يُعلن في القناة'"]
+]);
+
 if (failures.length) console.log('PATCH WARNINGS:', JSON.stringify(failures));
 else console.log('PATCH OK: prize wording removed');
