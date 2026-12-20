@@ -1,98 +1,87 @@
-/* ZML welcome gate â a warm, single-visit greeting with an optional voice note. */
+/* ZML welcome gate — warm single-visit greeting with the doctor's own voice. */
 (function () {
   var AUDIO = '/assets/audio/welcome.mp3';
   var KEY = 'zmlWelcomeSeen';
-  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+  var seen = false;
+  try { seen = !!sessionStorage.getItem(KEY); } catch (e) {}
+
+  var audio = document.createElement('audio');
+  audio.src = AUDIO;
+  audio.preload = 'auto';
+  audio.setAttribute('playsinline', '');
+  audio.style.display = 'none';
+  document.body.appendChild(audio);
+
+  var started = false;
+  function unlock() {
+    var w = document.querySelector('.zmlw');
+    if (w) w.classList.add('playing');
+  }
+  function play() {
+    if (started) return;
+    var p;
+    try { p = audio.play(); } catch (e) { return; }
+    if (p && p.then) {
+      p.then(function () { started = true; unlock(); }).catch(function () {});
+    }
+  }
+  play();
+  window.addEventListener('load', play);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) play(); });
+  ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown', 'scroll'].forEach(function (ev) {
+    document.addEventListener(ev, play, { capture: true, passive: true });
+  });
+
+  if (seen) return;
 
   function build() {
     var wrap = document.createElement('div');
     wrap.className = 'zmlw';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
-    wrap.setAttribute('aria-label', 'ØªØ±Ø­ÙØ¨');
+    wrap.setAttribute('aria-label', 'ترحيب');
     wrap.innerHTML =
       '<div class="zmlw-card">' +
-        '<img class="zmlw-mascot" src="/assets/img/mascot.png" alt="" aria-hidden="true" style="position:absolute;top:-78px;left:50%;transform:translateX(-50%);width:124px;height:124px;object-fit:contain;filter:drop-shadow(0 16px 26px rgba(0,0,0,.55));pointer-events:none;z-index:2">' +
-        '<div class="zmlw-mark" style="display:none">ZML</div>' +
+        '<img class="zmlw-mascot" src="/assets/img/mascot.png" alt="" aria-hidden="true">' +
         '<div class="zmlw-eyebrow">Zakaria Medical Library</div>' +
-        '<h2 class="zmlw-title">Ø£ÙÙØ§Ù ÙØ³ÙÙØ§Ù Ø¨Ù</h2>' +
-        '<p class="zmlw-sub">ÙÙ ÙÙØµÙØ© Ø²ÙØ±ÙØ§ Ø§ÙØªØ¹ÙÙÙÙØ©</p>' +
-        '<p class="zmlw-lead">Ø£ÙØª Ø§ÙØ¢Ù Ø¹ÙÙ Ø¨ÙØ¹Ø¯ Ø®Ø·ÙØ© ÙÙ Ø§Ø®ØªØ¨Ø§Ø±Ù.<br>Ø§ÙØ¯Ø£Ø ÙØ®Ø° ÙÙØ³Ø§Ù Ø¹ÙÙÙØ§ÙØ ÙØªÙÙÙÙ Ø¹ÙÙ Ø§ÙÙÙØ Ø«Ù Ø§Ø¨Ø¯Ø£ Ø¨Ø«ÙØ©.</p>' +
-        '<p class="zmlw-lead" style="color:#e6cd97;margin-top:.6rem">ÙØªÙÙÙÙ ÙÙ Ø§ÙØªÙÙÙÙ ÙØ§ÙÙØ¬Ø§Ø­.</p>' +
+        '<h2 class="zmlw-title">أهلاً وسهلاً بك</h2>' +
+        '<p class="zmlw-sub">في منصّة زكريا التعليمية</p>' +
+        '<p class="zmlw-lead">أنت الآن على بُعد خطوة من اختبارك.<br>اهدأ، وخذ نفساً عميقاً، وتوكّل على الله، ثم ابدأ بثقة.</p>' +
+        '<p class="zmlw-lead" style="color:#e6cd97;margin-top:.6rem">نتمنّى لك التوفيق والنجاح.</p>' +
+        '<p class="zmlw-hint">يبدأ الترحيب الصوتي بصوت الدكتور تلقائياً — وإن لم تسمعه فالمس الشاشة.</p>' +
         '<div class="zmlw-actions">' +
-          '<button type="button" class="zmlw-btn zmlw-go">ÙÙØ¨Ø¯Ø£</button>' +
-          '<button type="button" class="zmlw-btn zmlw-listen" hidden>' +
+          '<button type="button" class="zmlw-btn zmlw-go">لنبدأ</button>' +
+          '<button type="button" class="zmlw-btn zmlw-listen">' +
             '<span class="zmlw-wave"><i></i><i></i><i></i><i></i><i></i></span>' +
-            '<span>Ø§Ø³ØªÙØ¹ ÙÙØªØ±Ø­ÙØ¨</span>' +
+            '<span>استمع للترحيب</span>' +
           '</button>' +
         '</div>' +
         '<div class="zmlw-tag">MY JOURNEY TO MEDICINE STARTS HERE.</div>' +
       '</div>';
     document.body.appendChild(wrap);
 
-    var audio = new Audio();
-    audio.preload = 'auto';
-    audio.src = AUDIO;
     var listen = wrap.querySelector('.zmlw-listen');
-
-    fetch(AUDIO, { method: 'HEAD' }).then(function (r) {
-      if (r.ok) { listen.hidden = false; }
-      if (r.ok) {
-        var startPlay = function () {
-          try {
-            var pr = audio.play();
-            if (pr && pr.then) {
-              pr.then(function () { wrap.classList.add('playing'); }).catch(function () { armGesture(); });
-            }
-          } catch (e) { armGesture(); }
-        };
-        var armed = false;
-        var armGesture = function () {
-          if (armed) return; armed = true;
-          var kick = function () {
-            audio.play().then(function () { wrap.classList.add('playing'); }).catch(function () {});
-            ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
-              document.removeEventListener(ev, kick, true);
-            });
-          };
-          ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
-            document.addEventListener(ev, kick, { capture: true, passive: true });
-          });
-        };
-        startPlay();
-      }
-    }).catch(function () {});
-
-    listen.addEventListener('click', function () {
-      if (audio.paused) {
-        audio.play().then(function () { wrap.classList.add('playing'); }).catch(function () {});
-      } else {
-        audio.pause();
-        wrap.classList.remove('playing');
-      }
+    listen.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (audio.paused) { audio.currentTime = 0; play(); unlock(); }
+      else { audio.pause(); wrap.classList.remove('playing'); }
     });
     audio.addEventListener('ended', function () { wrap.classList.remove('playing'); });
+    wrap.querySelector('.zmlw-go').addEventListener('click', function () { close(true); });
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(false); });
 
-    function close() {
-      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
-      audio.pause();
-      wrap.classList.add('out');
-      setTimeout(function () { wrap.remove(); }, 450);
-      document.removeEventListener('keydown', onKey);
+    function close(mark) {
+      if (mark) { try { sessionStorage.setItem(KEY, '1'); } catch (e) {} }
+      wrap.classList.add('zmlw-out');
+      setTimeout(function () { wrap.remove(); }, 260);
+      try { audio.pause(); } catch (e) {}
     }
-    function onKey(e) { if (e.key === 'Escape') close(); }
-
-    wrap.querySelector('.zmlw-go').addEventListener('click', close);
-    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
-    document.addEventListener('keydown', onKey);
-    wrap.querySelector('.zmlw-go').focus();
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(true); });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', build);
-  } else { build(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
 })();
-
 
 /* ZML — competition status: closing time */
 (function () {
