@@ -18,6 +18,10 @@ COPY theme.css /app/public/assets/css/theme.css
 COPY welcome.js /app/public/assets/js/welcome.js
 RUN mkdir -p /app/public/assets/audio
 COPY assets/welcome.mp3 /app/public/assets/audio/welcome.mp3
+RUN mkdir -p /app/public/assets/img
+COPY assets/hero.jpg /app/public/assets/img/hero.jpg
+COPY assets/mascot.png /app/public/assets/img/mascot.png
+COPY assets/crest.jpg /app/public/assets/img/crest.jpg
 COPY patch.mjs /app/patch.mjs
 COPY settings-window.sql /app/db/settings-window.sql
 RUN node /app/patch.mjs && \
