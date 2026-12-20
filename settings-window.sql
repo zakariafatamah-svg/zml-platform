@@ -14,8 +14,12 @@ WHERE id = 1 AND exam_opens_at IS NULL;
 UPDATE settings SET exam_closes_at = '2026-12-24T23:00:00+03:00'
 WHERE id = 1 AND exam_closes_at = '2026-12-24T20:00:00+03:00';
 
--- Registration closes Thursday 24 Dec 2026 at 20:00 (Asia/Aden); applied once.
-UPDATE settings SET registration_closes_at = '2026-12-24T20:00:00+03:00'
+-- Registration closes Thursday 24 Dec 2026 at 08:00 (Asia/Aden), the moment the exam opens.
+UPDATE settings SET registration_closes_at = '2026-12-24T08:00:00+03:00'
 WHERE id = 1 AND registration_closes_at IS NULL;
+
+-- Correct an earlier 20:00 registration closing time to 08:00.
+UPDATE settings SET registration_closes_at = '2026-12-24T08:00:00+03:00'
+WHERE id = 1 AND registration_closes_at = '2026-12-24T20:00:00+03:00';
 
 COMMIT;
