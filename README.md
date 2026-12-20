@@ -1,2 +1,1 @@
-# zml-platform
-ZAKARIA MEDICAL LIBRARY — منصة الاختبارات والمسابقات الطبية
+ZAKARIA MECICAL LIBRARY - exam platform.
