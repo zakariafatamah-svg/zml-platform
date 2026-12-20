@@ -15,8 +15,10 @@ ENV NODE_ENV=production \
 WORKDIR /app
 COPY --from=deps /src/zakaria-medical-library /app
 COPY theme.css /app/public/assets/css/theme.css
+COPY welcome.js /app/public/assets/js/welcome.js
 RUN sed -i 's|</head>|<link rel="stylesheet" href="/assets/css/theme.css"></head>|' /app/public/*.html /app/public/admin/*.html && \
-    grep -c 'assets/css/theme.css' /app/public/index.html
+    sed -i 's|</body>|<script src="/assets/js/welcome.js" defer></script></body>|' /app/public/index.html /app/public/register.html && \
+    grep -c 'assets/js/welcome.js' /app/public/index.html
 RUN mkdir -p /data/backups && chown -R app:app /data /app
 USER app
 EXPOSE 8080
