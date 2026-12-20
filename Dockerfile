@@ -26,10 +26,10 @@ COPY assets/crest.jpg /app/public/assets/img/crest.jpg
 COPY patch.mjs /app/patch.mjs
 COPY settings-window.sql /app/db/settings-window.sql
 RUN node /app/patch.mjs && \
-    sed -i 's|</head>|<link rel="stylesheet" href="/assets/css/theme.css?v=14"></head>|' /app/public/*.html /app/public/admin/*.html && \
-    sed -i 's|</body>|<script src="/assets/js/welcome.js?v=14" defer></script></body>|' /app/public/index.html /app/public/register.html && \
-    sed -i 's|/assets/js/app.js|/assets/js/app.js?v=14|g' /app/public/*.html && \
-    sed -i 's|/assets/css/app.css|/assets/css/app.css?v=14|g' /app/public/*.html /app/public/admin/*.html && \
+    sed -i 's|</head>|<link rel="stylesheet" href="/assets/css/theme.css?v=15"></head>|' /app/public/*.html /app/public/admin/*.html && \
+    sed -i 's|</body>|<script src="/assets/js/welcome.js?v=15" defer></script></body>|' /app/public/index.html /app/public/register.html && \
+    sed -i 's|/assets/js/app.js|/assets/js/app.js?v=15|g' /app/public/*.html && \
+    sed -i 's|/assets/css/app.css|/assets/css/app.css?v=15|g' /app/public/*.html /app/public/admin/*.html && \
     cat /app/db/settings-window.sql >> /app/db/seed.sql && \
     grep -c 'registration_open = true' /app/db/seed.sql
 RUN mkdir -p /data/backups && chown -R app:app /data /app
