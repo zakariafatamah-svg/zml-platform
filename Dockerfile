@@ -18,6 +18,7 @@ COPY theme.css /app/public/assets/css/theme.css
 COPY welcome.js /app/public/assets/js/welcome.js
 RUN mkdir -p /app/public/assets/audio
 COPY assets/welcome.mp3 /app/public/assets/audio/welcome.mp3
+COPY assets/welcome-2.mp3 /app/public/assets/audio/welcome-2.mp3
 RUN mkdir -p /app/public/assets/img
 COPY assets/hero.jpg /app/public/assets/img/hero.jpg
 COPY assets/mascot.png /app/public/assets/img/mascot.png
