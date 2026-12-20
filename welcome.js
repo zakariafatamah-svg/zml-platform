@@ -1,7 +1,7 @@
 /* ZML welcome gate — fog on the start button only.
    Touch the fog: the doctor's greeting plays in full, and entry stays locked until it ends. */
 (function () {
-  var AUDIO = '/assets/audio/welcome.mp3?v=4';
+  var AUDIO = '/assets/audio/welcome-2.mp3';
   var KEY = 'zmlWelcomeSeen';
   var seen = false;
   try { seen = !!sessionStorage.getItem(KEY); } catch (e) {}
