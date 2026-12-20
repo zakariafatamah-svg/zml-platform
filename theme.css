@@ -380,3 +380,25 @@ body.exam-mode::before,body.exam-mode::after{opacity:.22;}
 @media (prefers-reduced-motion: reduce){
   .zmlw,.zmlw-card,.zmlw-title,.zmlw-card::before,.zmlw.playing .zmlw-wave i{animation:none !important;}
 }
+
+
+/* ---------- comfort pass: lighter canvas, calmer motion ---------- */
+body{background-color:#fbf8f1;}
+body::after{opacity:.38;animation-duration:48s;}
+body::before{opacity:.8;filter:blur(18px);}
+html{scroll-behavior:smooth;}
+.hero{padding-top:clamp(44px,6vw,78px);}
+.card,.term{border-radius:20px;}
+.card{padding:clamp(18px,2.6vw,30px);}
+main.page{padding:30px 0 56px;}
+.input,.select,.textarea{padding:13px 15px;}
+.btn{padding:12px 24px;}
+:focus-visible{outline:2px solid #b8892f;outline-offset:2px;border-radius:8px;}
+@media (max-width:640px){
+  .steps{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;scrollbar-width:none;}
+  .steps::-webkit-scrollbar{display:none;}
+  .hero h1{font-size:clamp(1.6rem,6vw,2.2rem);}
+}
+@media (prefers-reduced-motion: no-preference){
+  .card,.term{animation:riseIn .55s cubic-bezier(.2,.8,.2,1) both;}
+}
