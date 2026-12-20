@@ -653,3 +653,40 @@ html.zml-locked,html.zml-locked body{overflow:hidden !important;}
 @media (prefers-reduced-motion:reduce){
   .zmlv::before,.zmlv::after,.zmlv-mascot,.zmlv-pulse{animation:none;}
 }
+
+
+/* ===== fog on the start button only ===== */
+.zmlw-lock{position:relative;display:flex;flex:1 1 auto;min-width:150px;border-radius:999px;}
+.zmlw-lock .zmlw-btn{width:100%;}
+.zmlw-fog{
+  position:absolute;inset:-3px;border-radius:999px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  background:linear-gradient(135deg,#eef4fc 0%,#cddcee 55%,#e7eef8 100%);
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 12px 28px -16px rgba(6,18,34,.7), inset 0 1px 0 rgba(255,255,255,.95);
+  cursor:pointer;
+  transition:opacity .55s ease, filter .55s ease, transform .55s ease;
+  animation:fogBreathe 4.6s ease-in-out infinite;
+}
+.zmlw-fog::before{
+  content:"";position:absolute;inset:-45%;pointer-events:none;
+  background:
+    radial-gradient(closest-side, rgba(255,255,255,.95), transparent 72%),
+    radial-gradient(closest-side at 72% 62%, rgba(206,224,244,.95), transparent 74%),
+    radial-gradient(closest-side at 22% 40%, rgba(255,255,255,.8), transparent 70%);
+  filter:blur(9px);
+  animation:fogDrift 13s ease-in-out infinite alternate;
+}
+.zmlw-fog-mark{
+  position:relative;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  font-size:.52rem;letter-spacing:.08em;color:#0b1a2c;font-family:var(--font-head);
+  background:linear-gradient(135deg,#f7e7c1,#c79a3f);box-shadow:0 4px 10px -5px rgba(0,0,0,.5);
+}
+.zmlw-fog-text{position:relative;font-weight:700;font-size:.9rem;color:#122b45;letter-spacing:.02em;}
+.zmlw-fog-out{opacity:0;filter:blur(16px);transform:scale(1.07);pointer-events:none;}
+.zmlw.ready .zmlw-fog{display:none;}
+@keyframes fogBreathe{0%,100%{box-shadow:0 12px 28px -16px rgba(6,18,34,.7), inset 0 1px 0 rgba(255,255,255,.95)}50%{box-shadow:0 16px 34px -14px rgba(6,18,34,.55), inset 0 1px 0 rgba(255,255,255,1)}}
+@media (max-width:640px){
+  .zmlw-fog-text{font-size:.82rem;}
+  .zmlw-lock{min-width:0;}
+}
