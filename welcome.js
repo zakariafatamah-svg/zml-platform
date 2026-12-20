@@ -12,7 +12,8 @@
     wrap.setAttribute('aria-label', 'ترحيب');
     wrap.innerHTML =
       '<div class="zmlw-card">' +
-        '<div class="zmlw-mark">ZML</div>' +
+        '<img class="zmlw-mascot" src="/assets/img/mascot.png" alt="" aria-hidden="true" style="position:absolute;top:-78px;left:50%;transform:translateX(-50%);width:124px;height:124px;object-fit:contain;filter:drop-shadow(0 16px 26px rgba(0,0,0,.55));pointer-events:none;z-index:2">' +
+        '<div class="zmlw-mark" style="display:none">ZML</div>' +
         '<div class="zmlw-eyebrow">Zakaria Medical Library</div>' +
         '<h2 class="zmlw-title">أهلاً وسهلاً بك</h2>' +
         '<p class="zmlw-sub">في منصّة زكريا التعليمية</p>' +
