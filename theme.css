@@ -690,3 +690,14 @@ html.zml-locked,html.zml-locked body{overflow:hidden !important;}
   .zmlw-fog-text{font-size:.82rem;}
   .zmlw-lock{min-width:0;}
 }
+
+
+/* small logo under the start button */
+.zmlw-mini{display:flex;justify-content:center;margin-top:12px;}
+.zmlw-mini-mark{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--font-head);font-size:.6rem;letter-spacing:.1em;color:#0b1a2c;
+  background:linear-gradient(135deg,#f7e7c1,#c79a3f);
+  box-shadow:0 8px 18px -10px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.6);
+  opacity:.95;
+}
