@@ -16,6 +16,8 @@ WORKDIR /app
 COPY --from=deps /src/zakaria-medical-library /app
 COPY theme.css /app/public/assets/css/theme.css
 COPY welcome.js /app/public/assets/js/welcome.js
+RUN mkdir -p /app/public/assets/audio
+COPY assets/welcome.mp3 /app/public/assets/audio/welcome.mp3
 COPY patch.mjs /app/patch.mjs
 COPY settings-window.sql /app/db/settings-window.sql
 RUN node /app/patch.mjs && \
