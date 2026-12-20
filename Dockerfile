@@ -26,8 +26,9 @@ COPY assets/crest.jpg /app/public/assets/img/crest.jpg
 COPY patch.mjs /app/patch.mjs
 COPY settings-window.sql /app/db/settings-window.sql
 RUN node /app/patch.mjs && \
-    sed -i 's|</head>|<link rel="stylesheet" href="/assets/css/theme.css?v=12"></head>|' /app/public/*.html /app/public/admin/*.html && \
-    sed -i 's|</body>|<script src="/assets/js/welcome.js?v=12" defer></script></body>|' /app/public/index.html /app/public/register.html && \
+    sed -i 's|</head>|<link rel="stylesheet" href="/assets/css/theme.css?v=13"></head>|' /app/public/*.html /app/public/admin/*.html && \
+    sed -i 's|</body>|<script src="/assets/js/welcome.js?v=13" defer></script></body>|' /app/public/index.html /app/public/register.html && \
+    sed -i 's|/assets/js/app.js|/assets/js/app.js?v=13|g' /app/public/*.html && \
     cat /app/db/settings-window.sql >> /app/db/seed.sql && \
     grep -c 'registration_open = true' /app/db/seed.sql
 RUN mkdir -p /data/backups && chown -R app:app /data /app
