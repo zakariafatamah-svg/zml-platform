@@ -14,6 +14,9 @@ ENV NODE_ENV=production \
     PORT=8080
 WORKDIR /app
 COPY --from=deps /src/zakaria-medical-library /app
+COPY theme.css /app/public/assets/css/theme.css
+RUN sed -i 's|</head>|<link rel="stylesheet" href="/assets/css/theme.css"></head>|' /app/public/*.html /app/public/admin/*.html && \
+    grep -c 'assets/css/theme.css' /app/public/index.html
 RUN mkdir -p /data/backups && chown -R app:app /data /app
 USER app
 EXPOSE 8080
